@@ -14,7 +14,6 @@ const inter = localFont({
 export const metadata: Metadata = {
   title: 'Yaksha | Internship Support · IIT Ropar',
   description: 'Search Vicharanashala internship FAQs, ask Yaksha Mini, or submit and track a support query.',
-  icons: { icon: '/yaksha.svg' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

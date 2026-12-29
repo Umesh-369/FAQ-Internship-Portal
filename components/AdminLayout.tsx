@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { Brand } from './Navbar';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
@@ -49,16 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="min-h-screen flex flex-col lg:flex-row font-sans text-slate-800">
       {/* Sidebar Panel */}
       <aside className="lg:w-60 border-r border-white/70 bg-white/70 backdrop-blur-xl flex flex-col shrink-0">
-        {/* Brand */}
-        <div className="h-16 px-6 border-b border-slate-150 flex items-center gap-2.5 shrink-0 bg-slate-50/50">
-          <span className="p-1.5 bg-purple-600 text-white rounded-lg">
-            <ShieldAlert className="w-5 h-5" />
-          </span>
-          <div>
-            <h2 className="font-extrabold text-sm tracking-wide text-slate-900 leading-none">Yaksha Console</h2>
-            <span className="text-[9px] font-bold text-purple-600 uppercase tracking-widest block mt-1">Moderator Area</span>
-          </div>
-        </div>
+        <div className="flex justify-center bg-white py-2"><Brand /></div>
 
         {/* Navigation list */}
         <nav className="flex flex-row overflow-x-auto px-3 py-2 lg:flex-col lg:flex-1 lg:p-4 lg:space-y-1.5">

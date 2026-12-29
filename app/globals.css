@@ -26,7 +26,7 @@
 :root {
   --ink: #181f42;
   --secondary: #505978;
-  --accent: #4c45ce;
+  --accent: #20568c;
   --stroke: #ffffffde;
   --line: #6f74ac25;
   --page-width: 1072px;
@@ -40,29 +40,13 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-body::before, body::after {
+body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  pointer-events: none;
+  background: linear-gradient(125deg, #dae5f4, #f4f7fb 50%, #e3ebf5);
 }
-
-body::before {
-  background:
-    radial-gradient(ellipse at 0 65%, #d9e6ff, transparent 52%),
-    radial-gradient(ellipse at 100% 48%, #ffe4ef, transparent 53%),
-    linear-gradient(130deg, #eef0ff, #f6f4ff 65%, #f5f1ff);
-}
-
-body::after {
-  position: absolute;
-  height: clamp(570px, 46vw, 950px);
-  top: 52px;
-  background: url(/liquid-glass.webp) center top / 100% 100% no-repeat;
-  mask-image: linear-gradient(transparent, black 10% 72%, transparent 100%);
-}
-
 button, select, summary { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 :focus-visible { outline: 3px solid #6461f6; outline-offset: 3px; }
@@ -94,8 +78,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   width: min(91%, 1220px);
 }
 .glass-nav, .brand, .portal-links, .nav-actions, .primary-button, .icon-button, .eyebrow,
-.search-glass, .topics, .filters, .shortcut-arrow, .section-title, .site-footer,
-.site-footer a, .site-footer div, .section-title a, .ask-link, .chat-button {
+.search-glass, .filters, .ask-link, .chat-button {
   display: flex;
   align-items: center;
 }
@@ -117,7 +100,11 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   letter-spacing: -.055em;
   gap: 7px;
 }
-.brand img { filter: drop-shadow(0 4px 5px #6754eb26); }
+.brand img { width: 195px; height: auto; }
+.brand { border-radius: 8px; background: #fff; padding: 2px 7px; }
+@media(max-width:1080px) { .brand img { width: 150px; } }
+@media(max-width:700px) { .brand img { width: min(37vw, 164px); } }
+@media(max-width:410px) { .glass-nav .sign-in { padding-inline: 4px; } }
 .portal-links { gap: 3px; }
 .portal-links a, .sign-in, .icon-button {
   padding: 10px clamp(12px, 1.3vw, 20px);
@@ -128,7 +115,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .portal-links a:hover, .sign-in:hover, .icon-button:hover { background: #fff9; color: var(--accent); }
 .portal-links [aria-current="page"] {
   color: var(--accent);
-  background: #e6e7ffcc;
+  background: #dbe8f6;
   box-shadow: inset 0 1px 3px #6468d70e, 0 1px 2px white;
   font-weight: 650;
 }
@@ -139,13 +126,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   position: relative;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(116deg, #5365fa 0%, #624bf0 58%, #804cee);
+  background: linear-gradient(116deg, #194e87 0%, #103461 58%, #0d2548);
   color: white;
   border-radius: 40px;
   font-weight: 600;
-  border: 1px solid #624cefa6;
+  border: 1px solid #143659;
   box-shadow: inset 0 2px 4px #ffffff52, inset 0 -2px 5px #3826be33,
-    0 5px 15px #5135da30, 0 1px 3px #4934991f;
+    0 5px 15px #152d4c30, 0 1px 3px #4934991f;
   transition: transform .2s, box-shadow .2s;
 }
 .primary-button { padding: 10px 20px; }
@@ -155,8 +142,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 }
 .primary-button:active { transform: scale(.97); }
 
-.home, .site-footer { width: min(var(--page-width), 88%); margin-inline: auto; }
-.hero { text-align: center; padding: clamp(61px, 5.5vw, 95px) 0 58px; }
 .eyebrow {
   width: fit-content;
   margin-inline: auto;
@@ -173,26 +158,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 }
 .eyebrow svg { color: #6255da; }
 .eyebrow span { color: #857fb2; }
-.hero h1 {
-  font-size: clamp(56px, 5.9vw, 86px);
-  line-height: 1.08;
-  letter-spacing: -.058em;
-  margin: 19px 0 14px;
-  font-weight: 730;
-  color: #151b3e;
-}
-.hero h1 span {
-  background: linear-gradient(106deg, #4766fc, #7148ee 55%, #ac48e0);
-  color: transparent;
-  background-clip: text;
-  padding-right: .04em;
-}
-.hero > p {
-  color: var(--secondary);
-  font-size: clamp(16px, 1.32vw, 19px);
-  line-height: 1.55;
-  letter-spacing: -.02em;
-}
 .search-glass {
   max-width: 666px;
   padding: 9px 10px 9px 25px;
@@ -209,17 +174,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
 .search-glass:focus-within { box-shadow: 0 0 0 4px #6456ef33, 0 12px 36px #5955c926; }
 .search-glass input { flex: 1; min-width: 0; height: 48px; outline: none; font-size: 16px; color: var(--ink); }
 .search-glass .primary-button { width: 48px; height: 48px; padding: 0; }
-.topics {
-  margin-top: 25px;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 12.5px;
-  color: var(--secondary);
-  font-weight: 550;
-}
-.topics span { margin-right: 5px; }
-.topics a, .topic-select select {
+.topic-select select {
   padding: 6px 14px;
   background: #ffffff66;
   border-radius: 40px;
@@ -228,64 +183,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   backdrop-filter: blur(12px);
   transition: background .2s, transform .2s;
 }
-.topics a:hover { background: #fff; transform: translateY(-2px); color: var(--accent); }
-
-.shortcuts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 21px;
-}
-.shortcut {
-  padding: 23px 28px 26px;
-  display: flex;
-  flex-direction: column;
-  position: relative;
-  align-items: flex-start;
-  background: linear-gradient(124deg, #ffffffbb, #ffffff61);
-  transition: box-shadow .25s, transform .25s;
-}
-.shortcut:hover {
-  transform: translateY(-5px);
-  box-shadow: inset 0 1px 4px #fff, 0 16px 36px #47449022;
-}
-.action-art {
-  width: 62px;
-  height: 62px;
-  margin-left: -3px;
-  margin-bottom: 17px;
-  filter: drop-shadow(0 7px 7px var(--glow));
-  transition: transform .3s;
-}
-.shortcut.book { --glow: #266bf449; }
-.shortcut.message { --glow: #6b38de47; }
-.shortcut.clock { --glow: #ff70533d; }
-.shortcut:hover .action-art { transform: rotate(-6deg) scale(1.06); }
-.shortcut-arrow {
-  width: 36px;
-  height: 36px;
-  border: 1px solid #ffffffd9;
-  background: #ffffff7a;
-  border-radius: 50%;
-  justify-content: center;
-  position: absolute;
-  top: 25px;
-  right: 25px;
-  color: #474d6d;
-  transition: background .2s, color .2s;
-}
-.shortcut:hover .shortcut-arrow { background: white; color: var(--accent); }
-.shortcut h2, .section-title h2 {
-  font-weight: 680;
-  letter-spacing: -.044em;
-  font-size: 22px;
-  line-height: 1.26;
-}
-.shortcut p { font-size: 14px; color: var(--secondary); margin-top: 6px; letter-spacing: -.013em; }
-.popular { margin: 58px 0 66px; }
-.section-title { margin-bottom: 21px; justify-content: space-between; }
-.section-title h2 { font-size: 28px; }
-.section-title a, .ask-link { color: var(--accent); gap: 7px; font-weight: 620; font-size: 14px; }
-.section-title a:hover, .ask-link:hover, .site-footer a:hover { text-decoration: underline; }
+.ask-link { color: var(--accent); gap: 7px; font-weight: 620; font-size: 14px; }
+.ask-link:hover { text-decoration: underline; }
 .questions { padding: 2px 29px; }
 .questions details + details { border-top: 1px solid var(--line); }
 .questions summary::-webkit-details-marker { display: none; }
@@ -323,16 +222,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   height: 212px;
   background: repeating-linear-gradient(#fff9 0 69px, var(--line) 69px 70px);
 }
-.site-footer {
-  padding: 28px 0 80px;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  color: var(--secondary);
-  font-size: 12px;
-  gap: 20px;
-}
-.site-footer div { gap: 22px; font-weight: 600; }
-.site-footer a { gap: 4px; }
 .faq-browser { margin: 55px auto 100px; width: min(900px, 88%); }
 .faq-browser h1, .auth-shell h1 {
   font-weight: 720;
@@ -381,13 +270,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   .chat-button span { display: none; }
 }
 @media (max-width: 1080px) {
-  body::after { background-size: 115% 100%; }
   .nav-wrap { width: 95%; }
   .glass-nav { gap: 4px; font-size: 13px; padding: 9px 12px 9px 20px; }
   .portal-links a, .sign-in { padding-inline: 11px; }
-  .shortcut { padding-inline: 21px; }
-  .home, .site-footer { width: 92%; }
-  .shortcuts { gap: 15px; }
 }
 @media (max-width: 920px) {
   .menu-toggle { display: flex; }
@@ -405,33 +290,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   }
   .portal-links a { padding: 12px 18px; }
   .nav-wrap { width: 92%; }
-  .shortcut p { font-size: 13px; }
-  .shortcut h2 { font-size: 20px; }
   .search-glass { max-width: min(620px, 90%); }
-  .site-footer { flex-direction: column; text-align: center; }
 }
 @media (max-width: 700px) {
-  body::after { top: 0; height: clamp(530px, 150vw, 740px); background-size: 100% 100%; background-image: url(/liquid-glass-mobile.webp); mask-image: linear-gradient(black 0 73%, transparent); }
   .nav-wrap { margin-top: 14px; top: 10px; }
   .glass-nav { min-height: 56px; padding: 8px 7px 8px 15px; }
   .brand { font-size: 21px; gap: 4px; }
-  .brand img { width: 30px; }
+
   .nav-actions { gap: 2px; }
   .sign-in { padding: 9px; }
   .nav-actions .primary-button { padding: 9px 14px; gap: 3px; }
   .nav-actions .primary-button svg { display: none; }
-  .hero { padding: 52px 0 40px; }
   .eyebrow { font-size: 12px; padding: 6px 12px; gap: 6px; }
-  .hero h1 { font-size: clamp(33px, 9.5vw, 55px); margin: 18px 0 11px; }
-  .hero > p { width: 85%; margin-inline: auto; font-size: 15px; max-width: 360px; }
   .search-glass { max-width: 100%; padding: 6px 7px 6px 17px; gap: 10px; margin-top: 25px; }
   .search-glass input { height: 43px; }
   .search-glass .primary-button { width: 43px; height: 43px; }
-  .topics { gap: 5px; font-size: 11.5px; margin-top: 21px; }
-  .topics a { padding: 6px 10px; }
-  .topics span { display: none; }
   .auth-shell h1 { font-size: 30px; }
-  .shortcuts { grid-template-columns: 1fr; gap: 12px; }
   .glass-card { border-radius: 22px; }
   .admin-table :is(table, tbody, tr, td) { display: block; }
   .admin-table thead { display: none; }
@@ -440,15 +314,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   .admin-table td:first-child { margin-right: 72px; white-space: normal; }
   .admin-table td:last-child { position: absolute; top: 10px; right: 12px; }
   .admin-table td.truncate { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
-  .shortcut { padding: 18px; gap: 16px; flex-direction: row; align-items: center; }
-  .shortcut h2 { font-size: 18px; }
-  .shortcut p { margin-top: 3px; font-size: 13px; }
-  .shortcut-arrow { order: 1; position: static; margin-left: auto; width: 32px; height: 32px; flex-shrink: 0; }
-  .action-art { flex-shrink: 0; width: 48px; height: 48px; margin: 0; }
-  .popular { margin: 42px 0; }
-  .section-title { margin-bottom: 14px; }
-  .section-title h2 { font-size: 21px; }
-  .section-title a { font-size: 12px; gap: 4px; }
   .questions { padding: 0 19px; }
   .questions summary { font-size: 14px; padding-block: 17px; }
   .questions p { font-size: 14px; margin-right: 0; }
@@ -463,18 +328,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offs
   .topic-select select { font-size: 13px; }
 }
 @media (max-width: 410px) {
-  .shortcut { padding: 16px 13px; gap: 11px; }
-  .shortcut p { font-size: 12px; }
-  .topics a { padding-inline: 8px; font-size: 11px; }
   .icon-button { padding: 8px; }
 }
 @media (max-width: 370px) {
   .brand { font-size: 18px; }
-  .brand img { width: 25px; }
+
   .glass-nav { padding-left: 10px; font-size: 12px; }
   .nav-actions .primary-button { padding: 8px 10px; }
-  .topics { max-width: 260px; margin-inline: auto; }
-  .section-title h2 { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

@@ -17,9 +17,8 @@ const links = [
 
 export function Brand() {
   return (
-    <Link href="/" className="brand" aria-label="Yaksha home">
-      <Image src="/yaksha.svg" width={37} height={37} alt="" priority />
-      Yaksha
+    <Link href="/" className="brand" aria-label="Vicharanashala home">
+      <Image src="/vicharanashala.png" width={696} height={205} alt="Vicharanashala Lab for Education Design, IIT Ropar" priority unoptimized />
     </Link>
   );
 }

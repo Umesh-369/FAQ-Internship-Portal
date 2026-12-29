@@ -344,7 +344,7 @@ node scripts/checkDeployment.mjs https://faq-internship-portal.vercel.app
 
 ## 🎨 UI & Design Principles
 
-The portal uses locally hosted Inter, a violet and periwinkle palette, responsive WebP artwork and translucent panels. The main navigation collapses on smaller screens, and the FAQ search and category filters keep the current view in the URL.
+The home page uses a midnight blue and gold palette, an illustrated handbook and motion that respects reduced-motion preferences. The main navigation collapses on smaller screens. FAQ search and category filters keep the current view in the URL.
 
 ---
 

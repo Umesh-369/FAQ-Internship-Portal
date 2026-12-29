@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import { useToast } from '../../../components/Providers';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -25,24 +25,22 @@ export default function AdminUsersPage() {
   const [deletingUser, setDeletingUser] = useState<UserData | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch('/api/users');
-      if (res.ok) {
-        const data = await res.json();
-        setUsers(data);
-      }
-    } catch (err) {
+      if (!res.ok) throw new Error('Request failed');
+      setUsers(await res.json());
+    } catch {
       showToast('Failed to load user accounts.', 'error');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   const openDeleteModal = (user: UserData) => {
     setDeletingUser(user);
@@ -62,7 +60,7 @@ export default function AdminUsersPage() {
         const data = await res.json();
         showToast(data.message || 'Deletion failed.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An error occurred.', 'error');
     } finally {
       setIsSubmitting(false);
@@ -79,7 +77,7 @@ export default function AdminUsersPage() {
             <p className="text-xs text-slate-500 mt-1">Manage registered intern and coordinator accounts.</p>
           </div>
           <button
-            onClick={fetchUsers}
+            aria-label="Refresh users" onClick={fetchUsers}
             disabled={isLoading}
             className="p-2.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer shrink-0"
           >
@@ -87,7 +85,7 @@ export default function AdminUsersPage() {
           </button>
         </div>
 
-        <div className="bg-white border border-slate-150 rounded-2xl shadow-sm overflow-hidden min-h-[300px]">
+        <div className="glass-card admin-table rounded-2xl shadow-sm overflow-hidden min-h-[300px]">
           {isLoading ? (
             <div className="h-64 flex flex-col items-center justify-center gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
@@ -126,7 +124,7 @@ export default function AdminUsersPage() {
                             : 'bg-slate-50 text-slate-600 border-slate-200'
                         }`}>
                           {u.role === 'admin' && <ShieldAlert className="w-3 h-3" />}
-                          {u.role === 'admin' && <User className="w-3 h-3" />}
+                          {u.role !== 'admin' && <User className="w-3 h-3" />}
                           {u.role}
                         </span>
                       </td>

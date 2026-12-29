@@ -7,7 +7,8 @@ export async function POST(req: Request) {
   try {
     const { name, email, password } = await req.json();
 
-    if (!name || !email || !password) {
+    if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' ||
+        !email.trim() || typeof password !== 'string' || !password) {
       return NextResponse.json(
         { message: 'Missing required fields' },
         { status: 400 }
@@ -23,7 +24,7 @@ export async function POST(req: Request) {
 
     await dbConnect();
 
-    const existingUser = await User.findOne({ email: email.toLowerCase() });
+    const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
     if (existingUser) {
       return NextResponse.json(
         { message: 'User already exists with this email' },
@@ -33,15 +34,11 @@ export async function POST(req: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 12);
 
-    // If first user, make admin. Also make specific emails admin.
-    const count = await User.countDocuments();
-    const role = (count === 0 || email.toLowerCase() === 'admin@samagama.in' || email.toLowerCase() === 'admin@vicharanashala.ai') ? 'admin' : 'user';
-
     const newUser = await User.create({
-      name,
-      email: email.toLowerCase(),
+      name: name.trim(),
+      email: email.trim().toLowerCase(),
       password: hashedPassword,
-      role,
+      role: 'user',
     });
 
     return NextResponse.json(
@@ -56,10 +53,10 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error('Registration error:', error);
     return NextResponse.json(
-      { message: 'Internal server error', error: error.message },
+      { message: 'Unable to create your account.' },
       { status: 500 }
     );
   }

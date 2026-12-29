@@ -5,7 +5,6 @@ async function createAtlasVectorIndex() {
   console.log('🔍 Checking MongoDB Atlas connection and creating Search Index...');
   try {
     const dbConnect = (await import('../lib/db')).default;
-    const mongoose = (await import('mongoose')).default;
     const Faq = (await import('../models/Faq')).default;
 
     await dbConnect();

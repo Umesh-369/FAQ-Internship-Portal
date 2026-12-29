@@ -1,55 +1,54 @@
 import type { NextAuthConfig } from 'next-auth';
+import { NextResponse } from 'next/server';
+
+// Auth.js reads both variables directly in middleware and in its route handlers.
+// Ignore development overrides in production so both infer the deployed origin.
+if (process.env.NODE_ENV === 'production') {
+  for (const key of ['AUTH_URL', 'NEXTAUTH_URL']) {
+    const url = process.env[key]?.trim();
+    if (!url || /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:\d+)?(\/|$)/i.test(url)) {
+      delete process.env[key];
+    }
+  }
+}
 
 export const authConfig = {
   trustHost: true,
-  pages: {
-    signIn: '/login',
-  },
+  pages: { signIn: '/login' },
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
-      const isLoggedIn = !!auth?.user;
-      const isAuthRoute = nextUrl.pathname.startsWith('/login') || nextUrl.pathname.startsWith('/register') || nextUrl.pathname.startsWith('/admin/login');
-      const isAdminRoute = nextUrl.pathname.startsWith('/admin') && !nextUrl.pathname.startsWith('/admin/login');
-      
-      // Protected user routes
-      const isDashboardRoute = 
-        nextUrl.pathname.startsWith('/dashboard') || 
-        nextUrl.pathname.startsWith('/raise-query') || 
-        nextUrl.pathname.startsWith('/suggest-faq') || 
-        nextUrl.pathname.startsWith('/query-status');
-
-      if (isAdminRoute) {
-        if (!isLoggedIn) return false;
-        // Verify role is admin
-        return auth?.user?.role === 'admin';
+      const { pathname, search } = nextUrl;
+      const isAdmin = auth?.user?.role === 'admin';
+      const isAuthPage = ['/login', '/register', '/admin/login'].includes(pathname);
+      if (isAuthPage) {
+        return auth?.user
+          ? NextResponse.redirect(new URL(isAdmin ? '/admin/dashboard' : '/dashboard', nextUrl))
+          : true;
       }
 
-      if (isDashboardRoute) {
-        if (!isLoggedIn) return false;
-        return true;
+      // The middleware matcher only includes auth and protected pages.
+      const adminPage = pathname === '/admin' || pathname.startsWith('/admin/');
+      if (!auth?.user) {
+        const login = new URL(adminPage ? '/admin/login' : '/login', nextUrl);
+        login.searchParams.set('callbackUrl', pathname + search);
+        return NextResponse.redirect(login);
       }
-
-      if (isAuthRoute) {
-        if (isLoggedIn) {
-          // Redirect logged in users away from auth pages
-          if (auth?.user?.role === 'admin') {
-            return Response.redirect(new URL('/admin/dashboard', nextUrl));
-          }
-          return Response.redirect(new URL('/dashboard', nextUrl));
-        }
-        return true;
+      if (adminPage && !isAdmin) {
+        return NextResponse.redirect(new URL('/dashboard', nextUrl));
       }
-
+      if (pathname === '/admin') {
+        return NextResponse.redirect(new URL('/admin/dashboard', nextUrl));
+      }
       return true;
     },
-    async jwt({ token, user }) {
+    jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = user.role;
       }
       return token;
     },
-    async session({ session, token }) {
+    session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as string;
@@ -57,5 +56,5 @@ export const authConfig = {
       return session;
     },
   },
-  providers: [], // Configured in auth.ts
+  providers: [],
 } satisfies NextAuthConfig;

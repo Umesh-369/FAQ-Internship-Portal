@@ -99,8 +99,7 @@ graph TD
 
 ### 2. Rich Interactive FAQ Browser
 - **Dynamic Search**: Instant responsive filtering with text and category matching.
-- **Category Filter Pills**: Clickable category pills corresponding to primary cohort topics (NOC, Certificates, Selection, Work & Mentorship, Rosetta Journal, etc.).
-- **Smooth Animations**: Animated collapsible accordions built with `framer-motion` for a clean interface.
+- Choose a topic from the published categories and open an answer using the keyboard or pointer.
 
 ### 3. "Yaksha Mini" Support Assistant
 - **Interactive Popup**: An animated floating assistant widget located at the bottom-right corner.
@@ -126,9 +125,9 @@ graph TD
 
 | Layer | Technology | Purpose |
 | :--- | :--- | :--- |
-| **Core Framework** | Next.js 15.1.0 (App Router) | High-performance React framework for server components and APIs. |
+| **Core Framework** | Next.js 15.5 (App Router) | High-performance React framework for server components and APIs. |
 | **Database** | MongoDB & Mongoose 8.8.2 | Document database with vector search and text indexing support. |
-| **Authentication** | NextAuth.js v5 (Beta 25) | Unified role-based JWT authentication and middleware guards. |
+| **Authentication** | NextAuth.js v5 (Beta 32) | Unified role-based JWT authentication and middleware guards. |
 | **Styling** | Tailwind CSS v4.0.0 | Utility-first styling for clean, responsive interfaces. |
 | **Animations** | Framer Motion 11.11.17 | Fluid micro-interactions, page reveals, and assistant popups. |
 | **Visual Reports** | Recharts 2.13.3 | Charts and visualization for admin statistics. |
@@ -210,12 +209,12 @@ MONGODB_URI=mongodb+srv://<user>:<password>@cluster.mongodb.net/yaksha_portal?re
 
 # NextAuth Configuration
 NEXTAUTH_SECRET=your_super_secret_jwt_signature_key
-NEXTAUTH_URL=http://localhost:3000
+# Leave AUTH_URL and NEXTAUTH_URL unset for automatic host detection.
 
 # OpenRouter Assistant Configuration
 OPENROUTER_API_KEY=your_openrouter_api_key
 OPENROUTER_MODEL=openrouter/free
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+# NEXT_PUBLIC_APP_URL=https://your-domain.example
 ```
 
 ---
@@ -258,6 +257,18 @@ npm run start
 ```
 
 ---
+
+### Vercel deployment
+
+Use the Next.js preset and set `MONGODB_URI` and a stable, random `AUTH_SECRET` (or the existing `NEXTAUTH_SECRET`) in the deployment environment. Allow the deployment to reach MongoDB. Leave `AUTH_URL` and `NEXTAUTH_URL` unset so sign-in, session cookies and protected redirects use the current deployment host. Production ignores loopback auth overrides.
+
+Public registration creates student accounts. A database administrator can assign the `admin` role to a verified coordinator in the users collection. The coordinator should sign in again to refresh the session.
+
+Run the read-only smoke test against a running site with published FAQs.
+
+```bash
+node scripts/checkDeployment.mjs https://faq-internship-portal.vercel.app
+```
 
 ## 👤 Database Schemas
 
@@ -333,12 +344,7 @@ npm run start
 
 ## 🎨 UI & Design Principles
 
-The UI reflects Vicharanashala's design aesthetic:
-- **Clean Theme**: Pristine modern backdrop styling (`#FFFFFF` / `#F8FAFC`).
-- **Harmonious Accents**: Professional Ocean Blue (`#2563EB`) as primary tone, accented with deep amethyst violet (`#7C3AED`).
-- **Glassmorphism Panels**: Interactive containers utilize soft backdrop blur filters (`backdrop-blur-md`), subtle borders, and gentle shadows.
-- **Responsive Animations**: Subtle slide-ins, spring-based hovers, and clean responsive micro-interactions using Framer Motion.
-- **Inter Font**: Streamlined typography using Google's Inter sans-serif typeface.
+The portal uses locally hosted Inter, a violet and periwinkle palette, responsive WebP artwork and translucent panels. The main navigation collapses on smaller screens, and the FAQ search and category filters keep the current view in the URL.
 
 ---
 

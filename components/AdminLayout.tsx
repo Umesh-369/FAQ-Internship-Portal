@@ -46,9 +46,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const isLinkActive = (path: string) => pathname === path;
 
   return (
-    <div className="min-h-screen flex bg-slate-50 font-sans text-slate-800">
+    <div className="min-h-screen flex flex-col lg:flex-row font-sans text-slate-800">
       {/* Sidebar Panel */}
-      <aside className="w-64 border-r border-slate-200 bg-white flex flex-col shrink-0">
+      <aside className="lg:w-60 border-r border-white/70 bg-white/70 backdrop-blur-xl flex flex-col shrink-0">
         {/* Brand */}
         <div className="h-16 px-6 border-b border-slate-150 flex items-center gap-2.5 shrink-0 bg-slate-50/50">
           <span className="p-1.5 bg-purple-600 text-white rounded-lg">
@@ -61,7 +61,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 p-4 space-y-1.5 overflow-y-auto">
+        <nav className="flex flex-row overflow-x-auto px-3 py-2 lg:flex-col lg:flex-1 lg:p-4 lg:space-y-1.5">
           {[
             { path: '/admin/dashboard', label: 'Overview Stats', icon: PieChart },
             { path: '/admin/faqs', label: 'Manage FAQs', icon: HelpCircle },
@@ -72,7 +72,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link
               key={item.path}
               href={item.path}
-              className={`relative flex items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+              className={`relative isolate flex shrink-0 items-center gap-3 px-4 py-3 text-xs font-bold rounded-xl transition-all cursor-pointer ${
                 isLinkActive(item.path)
                   ? 'text-purple-700 font-extrabold shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -92,7 +92,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </nav>
 
         {/* Sidebar Footer */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/50 space-y-2 shrink-0">
+        <div className="flex lg:flex-col lg:p-4 border-t border-slate-100 bg-slate-50/50 lg:space-y-2 shrink-0">
           <Link
             href="/"
             className="flex items-center gap-3 px-4 py-2.5 text-[11px] font-bold text-slate-500 hover:text-slate-800 hover:bg-white border border-transparent hover:border-slate-200/50 rounded-lg transition-all cursor-pointer"
@@ -102,10 +102,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: '/' })}
-            className="w-full flex items-center gap-3 px-4 py-2.5 text-[11px] font-bold text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent rounded-lg transition-all cursor-pointer text-left"
+            className="flex items-center gap-3 px-4 py-2.5 text-[11px] font-bold text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent rounded-lg transition-all cursor-pointer text-left"
           >
             <LogOut className="w-4 h-4" />
-            Logout Command
+            Sign out
           </button>
         </div>
       </aside>
@@ -113,7 +113,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col overflow-x-hidden min-w-0">
         {/* Header */}
-        <header className="h-16 px-8 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 shadow-sm">
+        <header className="h-16 px-8 border-b border-white/80 bg-white/50 backdrop-blur-xl hidden lg:flex items-center justify-between shrink-0 shadow-sm">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-purple-500" />
             <span className="text-xs font-semibold text-slate-500">VINS-2026 Admin Portal</span>
@@ -130,7 +130,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Content Body */}
-        <main className="flex-1 p-8 overflow-y-auto min-h-0">
+        <main className="flex-1 p-4 sm:p-8 pb-24 sm:pb-24 min-h-0">
           {children}
         </main>
       </div>

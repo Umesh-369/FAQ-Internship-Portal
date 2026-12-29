@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useCallback } from 'react';
 import { SessionProvider } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -26,27 +26,27 @@ export function useToast() {
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
-  const showToast = (message: string, type: ToastType = 'success') => {
+  const showToast = useCallback((message: string, type: ToastType = 'success') => {
     const id = Math.random().toString(36).substring(2, 9);
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 4000);
-  };
+  }, []);
 
   return (
     <SessionProvider>
       <ToastContext.Provider value={{ showToast }}>
         {children}
-        <div className="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none">
+        <div className="fixed top-4 right-4 z-[80] max-w-[calc(100vw-32px)] flex flex-col gap-2 pointer-events-none">
           <AnimatePresence>
             {toasts.map((toast) => (
-              <motion.div
+              <motion.div role="status"
                 key={toast.id}
                 initial={{ opacity: 0, y: -20, scale: 0.9 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9, y: -10 }}
-                className={`pointer-events-auto p-4 rounded-xl shadow-lg border backdrop-blur-md flex items-center gap-3 min-w-[300px] ${
+                className={`pointer-events-auto p-4 rounded-xl shadow-lg border backdrop-blur-md flex items-center gap-3 sm:min-w-[300px] ${
                   toast.type === 'success'
                     ? 'bg-emerald-50/90 text-emerald-800 border-emerald-200'
                     : toast.type === 'error'

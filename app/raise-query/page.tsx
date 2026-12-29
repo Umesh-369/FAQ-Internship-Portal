@@ -85,7 +85,7 @@ export default function RaiseQueryPage() {
       } else {
         showToast(data.message || 'Failed to raise query.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An unexpected error occurred.', 'error');
     } finally {
       setIsLoading(false);
@@ -105,18 +105,18 @@ export default function RaiseQueryPage() {
     <div className="flex-1 flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28">
         {/* Title */}
         <div className="text-center mb-8 relative">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-indigo-50 border border-indigo-100 rounded-full text-indigo-700 text-xs font-bold mb-3">
+          <div className="eyebrow mb-4">
             <AlertCircle className="w-3.5 h-3.5" />
             Support Tickets
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-            Submit a support query
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
+            Raise a query
           </h1>
           <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
-            Get personalized assistance from Vicharanashala coordinators for your specific query.
+            Send a question to your internship coordinator.
           </p>
         </div>
 
@@ -129,11 +129,11 @@ export default function RaiseQueryPage() {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Your Full Name
+                <label htmlFor="student-name" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Full name
                 </label>
                 <input
-                  type="text"
+                  id="student-name" type="text"
                   required
                   disabled
                   value={name}
@@ -141,11 +141,11 @@ export default function RaiseQueryPage() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Email Address
+                <label htmlFor="student-email" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                  Email address
                 </label>
                 <input
-                  type="email"
+                  id="student-email" type="email"
                   required
                   disabled
                   value={email}
@@ -157,7 +157,7 @@ export default function RaiseQueryPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="category" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Inquiry Category
+                  Category
                 </label>
                 <select
                   id="category"
@@ -175,7 +175,7 @@ export default function RaiseQueryPage() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                  Priority Urgency
+                  Priority
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {PRIORITIES.map((p) => {
@@ -183,6 +183,7 @@ export default function RaiseQueryPage() {
                     return (
                       <button
                         key={p}
+                        aria-pressed={isActive}
                         type="button"
                         onClick={() => setPriority(p)}
                         className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
@@ -206,7 +207,7 @@ export default function RaiseQueryPage() {
 
             <div>
               <label htmlFor="subject" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Subject Headline
+                Subject
               </label>
               <input
                 id="subject"
@@ -221,7 +222,7 @@ export default function RaiseQueryPage() {
 
             <div>
               <label htmlFor="message" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Detailed Inquiry Description
+                Message
               </label>
               <textarea
                 id="message"
@@ -229,7 +230,7 @@ export default function RaiseQueryPage() {
                 rows={5}
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
-                placeholder="Provide as much details as possible. E.g. date changes, HOD email signature forwarding details, Rosetta logs, etc."
+                placeholder="Describe the issue and include any relevant dates or steps you’ve already tried."
                 className="w-full px-4 py-2.5 bg-white/60 hover:bg-white focus:bg-white border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition-all shadow-sm resize-y"
               />
             </div>
@@ -243,7 +244,7 @@ export default function RaiseQueryPage() {
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  Submit Inquiry Ticket
+                  Submit query
                   <Send className="w-4 h-4" />
                 </>
               )}

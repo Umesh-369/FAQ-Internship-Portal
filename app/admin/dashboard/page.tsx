@@ -35,7 +35,7 @@ interface Stats {
   };
 }
 
-const COLORS = ['#2563EB', '#7C3AED', '#EC4899', '#F59E0B', '#10B981', '#6366F1', '#8B5CF6', '#EC4899'];
+const COLORS = ['#5960E8', '#9163E1', '#D75799', '#FA9766', '#27A7A2', '#537FCF', '#745ABA', '#BE6B98'];
 
 export default function AdminDashboardPage() {
   const { showToast } = useToast();
@@ -61,9 +61,20 @@ export default function AdminDashboardPage() {
       }
     };
     fetchStats();
-  }, []);
+  }, [showToast]);
 
-  if (isLoading || !stats) {
+  if (!isLoading && !stats) {
+    return (
+      <AdminLayout>
+        <div className="glass-card p-8 text-center" role="alert">
+          <p>We couldn't load the dashboard.</p>
+          <button className="primary-button mx-auto mt-4" onClick={() => window.location.reload()}>Try again</button>
+        </div>
+      </AdminLayout>
+    );
+  }
+
+  if (!stats) {
     return (
       <AdminLayout>
         <div className="h-96 flex flex-col items-center justify-center gap-3">
@@ -82,24 +93,24 @@ export default function AdminDashboardPage() {
         {/* Banner */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Portal Overview Stats</h1>
-            <p className="text-xs text-slate-500 mt-1">Real-time metrics, FAQ categorizations, and ticket priority aggregates.</p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-slate-900">Portal overview</h1>
+            <p className="text-xs text-slate-500 mt-1">Track requests, published answers and suggestions.</p>
           </div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-purple-50 border border-purple-100 rounded-full text-purple-700 text-xs font-bold shrink-0">
             <Sparkles className="w-3.5 h-3.5" />
-            Live Analytics
+            Analytics
           </div>
         </div>
 
         {/* Counts summary grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-6">
           {[
-            { label: 'Seeded FAQs', value: counts.faqs, icon: HelpCircle, bg: 'bg-blue-50 text-blue-600 border-blue-100' },
+            { label: 'Published FAQs', value: counts.faqs, icon: HelpCircle, bg: 'bg-blue-50 text-blue-600 border-blue-100' },
             { label: 'Registered Users', value: counts.users, icon: Users, bg: 'bg-indigo-50 text-indigo-600 border-indigo-100' },
-            { label: 'Active Support Tickets', value: counts.queries.total, desc: `${counts.queries.pending} pending`, icon: Inbox, bg: 'bg-pink-50 text-pink-600 border-pink-100' },
+            { label: 'Support tickets', value: counts.queries.total, desc: `${counts.queries.pending} pending`, icon: Inbox, bg: 'bg-pink-50 text-pink-600 border-pink-100' },
             { label: 'FAQ Suggestions', value: counts.suggestions.total, desc: `${counts.suggestions.pending} pending`, icon: AlertCircle, bg: 'bg-purple-50 text-purple-600 border-purple-100' },
           ].map((item, i) => (
-            <div key={i} className="bg-white border border-slate-150 p-6 rounded-2xl flex items-center justify-between gap-4 shadow-sm hover:shadow-md transition-all">
+            <div key={i} className="glass-card p-4 sm:p-6 rounded-2xl flex items-center justify-between gap-4 shadow-sm hover:shadow-md transition-all">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block">{item.label}</span>
                 <span className="text-3xl font-black text-slate-800 block leading-none">{item.value}</span>
@@ -116,10 +127,10 @@ export default function AdminDashboardPage() {
         {isMounted && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Queries by category */}
-            <div className="bg-white border border-slate-150 p-6 rounded-2xl shadow-sm flex flex-col h-[400px]">
+            <div className="glass-card p-6 rounded-2xl shadow-sm flex flex-col h-[400px]">
               <h3 className="text-sm font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <Inbox className="w-4 h-4 text-purple-600" />
-                Support Tickets by Category
+                Tickets by topic
               </h3>
               <div className="flex-1 min-h-0">
                 {charts.queriesByCategory.length > 0 ? (
@@ -144,17 +155,17 @@ export default function AdminDashboardPage() {
                   </ResponsiveContainer>
                 ) : (
                   <div className="h-full flex items-center justify-center text-xs font-semibold text-slate-400">
-                    Awaiting query logs...
+                    No queries yet.
                   </div>
                 )}
               </div>
             </div>
 
             {/* FAQs by category */}
-            <div className="bg-white border border-slate-150 p-6 rounded-2xl shadow-sm flex flex-col h-[400px]">
+            <div className="glass-card p-6 rounded-2xl shadow-sm flex flex-col h-[400px]">
               <h3 className="text-sm font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <HelpCircle className="w-4 h-4 text-blue-600" />
-                Database FAQs by Category
+                FAQs by topic
               </h3>
               <div className="flex-1 min-h-0">
                 {charts.faqsByCategory.length > 0 ? (
@@ -180,10 +191,10 @@ export default function AdminDashboardPage() {
             </div>
 
             {/* Queries by priority */}
-            <div className="bg-white border border-slate-150 p-6 rounded-2xl shadow-sm flex flex-col h-[350px] lg:col-span-2">
+            <div className="glass-card p-6 rounded-2xl shadow-sm flex flex-col h-[350px] lg:col-span-2">
               <h3 className="text-sm font-bold text-slate-800 mb-6 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-pink-600" />
-                Support Query Severity Priority Breakdowns
+                Tickets by priority
               </h3>
               <div className="flex-1 min-h-0">
                 {charts.queriesByPriority.length > 0 ? (

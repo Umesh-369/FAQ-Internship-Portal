@@ -7,7 +7,7 @@ async function runChatPipelineTests() {
   console.log('🧪 Running Comprehensive Chat Pipeline Tests...\n');
   const dbConnect = (await import('../lib/db')).default;
   const { searchFaqsByVector, getSimilarityThreshold } = await import('../lib/vectorSearch');
-  const { generateGroundedAnswer, PORTAL_FALLBACK_MESSAGE } = await import('../lib/openrouter');
+  const { generateGroundedAnswer } = await import('../lib/openrouter');
   const { searchFaqsByKeyword } = await import('../lib/keywordSearch');
 
   await dbConnect();

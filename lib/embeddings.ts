@@ -9,10 +9,14 @@ async function getEmbeddingPipeline() {
   if (!embeddingPipelinePromise) {
     embeddingPipelinePromise = (async () => {
       const { pipeline, env } = await import('@xenova/transformers');
-      // Disable remote telemetry / unnecessary checks if any
+      // The Vercel application directory is read-only.
+      if (process.env.VERCEL) env.cacheDir = '/tmp/yaksha-models';
       env.allowLocalModels = true;
       return pipeline('feature-extraction', MODEL_NAME);
-    })();
+    })().catch((error) => {
+      embeddingPipelinePromise = null;
+      throw error;
+    });
   }
   return embeddingPipelinePromise;
 }

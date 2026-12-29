@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import { useToast } from '../../../components/Providers';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -34,24 +34,22 @@ export default function AdminSuggestionsPage() {
   const [reviewNote, setReviewNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const fetchSuggestions = async () => {
+  const fetchSuggestions = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch('/api/faq-suggestions');
-      if (res.ok) {
-        const data = await res.json();
-        setSuggestions(data);
-      }
-    } catch (err) {
+      if (!res.ok) throw new Error('Request failed');
+      setSuggestions(await res.json());
+    } catch {
       showToast('Failed to load FAQ suggestions.', 'error');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     fetchSuggestions();
-  }, []);
+  }, [fetchSuggestions]);
 
   const openReviewModal = (suggestion: Suggestion, action: 'approve' | 'reject') => {
     setReviewingSuggestion(suggestion);
@@ -94,7 +92,7 @@ export default function AdminSuggestionsPage() {
         const data = await res.json();
         showToast(data.message || 'Review failed.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An error occurred.', 'error');
     } finally {
       setIsSubmitting(false);
@@ -118,7 +116,7 @@ export default function AdminSuggestionsPage() {
             <p className="text-xs text-slate-500 mt-1">Review, approve, or reject intern-submitted FAQ recommendations.</p>
           </div>
           <button
-            onClick={fetchSuggestions}
+            aria-label="Refresh suggestions" onClick={fetchSuggestions}
             disabled={isLoading}
             className="p-2.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer shrink-0"
           >
@@ -127,12 +125,12 @@ export default function AdminSuggestionsPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-0">
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-200 pb-0">
           {(['Pending', 'Approved', 'Rejected'] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setTabFilter(tab)}
-              className={`relative px-4 py-3 text-xs font-bold transition-all cursor-pointer ${
+              className={`relative px-2 sm:px-4 py-3 text-xs font-bold transition-all cursor-pointer ${
                 tabFilter === tab
                   ? 'text-purple-700'
                   : 'text-slate-400 hover:text-slate-700'
@@ -169,7 +167,7 @@ export default function AdminSuggestionsPage() {
               {filtered.map((s) => (
                 <div
                   key={s._id}
-                  className="bg-white border border-slate-150 rounded-2xl p-6 shadow-sm space-y-4"
+                  className="glass-card rounded-2xl p-6 shadow-sm space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="space-y-2 flex-1">

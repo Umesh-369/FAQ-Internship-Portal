@@ -4,5 +4,9 @@ import { authConfig } from './auth.config';
 export default NextAuth(authConfig).auth;
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|images|svgs).*)'],
+  runtime: 'nodejs',
+  matcher: [
+    '/login', '/register', '/admin/:path*', '/dashboard/:path*',
+    '/raise-query/:path*', '/suggest-faq/:path*', '/query-status/:path*',
+  ],
 };

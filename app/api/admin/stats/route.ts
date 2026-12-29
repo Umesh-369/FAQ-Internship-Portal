@@ -83,8 +83,7 @@ export async function GET() {
       { status: 200 }
     );
 
-    // Cache for 30 seconds to avoid hammering DB on rapid navigation
-    response.headers.set('Cache-Control', 'private, max-age=30, stale-while-revalidate=60');
+    response.headers.set('Cache-Control', 'private, no-store');
 
     return response;
   } catch (error: any) {

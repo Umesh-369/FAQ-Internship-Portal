@@ -69,7 +69,7 @@ export default function SuggestFaqPage() {
       } else {
         showToast(data.message || 'Failed to submit suggestion.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An unexpected error occurred.', 'error');
     } finally {
       setIsLoading(false);
@@ -89,18 +89,18 @@ export default function SuggestFaqPage() {
     <div className="flex-1 flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28">
         {/* Title */}
         <div className="text-center mb-8 relative">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-50 border border-purple-100 rounded-full text-purple-700 text-xs font-bold mb-3">
+          <div className="eyebrow mb-4">
             <PlusCircle className="w-3.5 h-3.5" />
             Suggest FAQ
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-            Recommend a Program FAQ
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
+            Suggest a question
           </h1>
           <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
-            Spotted a recurring query that is not addressed? Suggest it here. Approved recommendations are integrated globally.
+            Help other interns by sharing a question and an answer for our coordinators to review.
           </p>
         </div>
 
@@ -147,7 +147,7 @@ export default function SuggestFaqPage() {
 
             <div>
               <label htmlFor="question" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Proposed FAQ Question
+                Question
               </label>
               <input
                 id="question"
@@ -162,7 +162,7 @@ export default function SuggestFaqPage() {
 
             <div>
               <label htmlFor="suggestedAnswer" className="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                Suggested verified answer
+                Suggested answer
               </label>
               <textarea
                 id="suggestedAnswer"
@@ -184,7 +184,7 @@ export default function SuggestFaqPage() {
                 <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
-                  Submit Recommendation
+                  Submit suggestion
                   <Send className="w-4 h-4" />
                 </>
               )}

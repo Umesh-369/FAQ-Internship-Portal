@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import { useToast } from '../../../components/Providers';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -34,24 +34,22 @@ export default function AdminQueriesPage() {
   const [replyText, setReplyText] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const fetchQueries = async () => {
+  const fetchQueries = useCallback(async () => {
     setIsLoading(true);
     try {
       const res = await fetch('/api/queries');
-      if (res.ok) {
-        const data = await res.json();
-        setQueries(data);
-      }
-    } catch (err) {
+      if (!res.ok) throw new Error('Request failed');
+      setQueries(await res.json());
+    } catch {
       showToast('Failed to load support queries.', 'error');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     fetchQueries();
-  }, []);
+  }, [fetchQueries]);
 
   const openReplyModal = (q: Query) => {
     setReplyingQuery(q);
@@ -78,7 +76,7 @@ export default function AdminQueriesPage() {
         const data = await res.json();
         showToast(data.message || 'Reply failed.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An error occurred.', 'error');
     } finally {
       setIsSubmitting(false);
@@ -99,7 +97,7 @@ export default function AdminQueriesPage() {
         const data = await res.json();
         showToast(data.message || 'Status update failed.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An error occurred.', 'error');
     }
   };
@@ -129,7 +127,7 @@ export default function AdminQueriesPage() {
               <option value="Solved">Solved</option>
             </select>
             <button
-              onClick={fetchQueries}
+              aria-label="Refresh queries" onClick={fetchQueries}
               disabled={isLoading}
               className="p-2.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
             >
@@ -150,7 +148,7 @@ export default function AdminQueriesPage() {
               {filtered.map((q) => (
                 <div
                   key={q._id}
-                  className="bg-white border border-slate-150 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all space-y-4"
+                  className="glass-card rounded-2xl p-6 shadow-sm hover:shadow-md transition-all space-y-4"
                 >
                   {/* Top row */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

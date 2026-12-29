@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Navbar from '../../components/Navbar';
 import { useToast } from '../../components/Providers';
@@ -31,26 +31,19 @@ function StatusContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
 
-  useEffect(() => {
-    const id = searchParams.get('id');
-    if (id) {
-      setQueryId(id);
-      fetchQuery(id);
-    }
-  }, [searchParams]);
-
-  const fetchQuery = async (id: string) => {
+  const fetchQuery = useCallback(async (id: string, signal?: AbortSignal) => {
+    setQuery(null);
+    setHasSearched(true);
     if (!id.match(/^[0-9a-fA-F]{24}$/)) {
-      showToast('Please enter a valid 24-character hexadecimal Query Ticket ID.', 'error');
+      setIsLoading(false);
+      showToast('Enter a valid 24-character ticket ID.', 'error');
       return;
     }
 
     setIsLoading(true);
-    setHasSearched(true);
-    setQuery(null);
 
     try {
-      const res = await fetch(`/api/queries/${id}`);
+      const res = await fetch(`/api/queries/${id}`, { signal, cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
         setQuery(data);
@@ -58,12 +51,25 @@ function StatusContent() {
         const data = await res.json();
         showToast(data.message || 'Ticket not found or access denied.', 'error');
       }
-    } catch (err) {
-      showToast('Failed to fetch ticket status.', 'error');
+    } catch {
+      if (!signal?.aborted) showToast('Failed to fetch ticket status.', 'error');
     } finally {
+      if (!signal?.aborted) setIsLoading(false);
+    }
+  }, [showToast]);
+
+  const ticket = searchParams.get('id') || '';
+  useEffect(() => {
+    const controller = new AbortController();
+    setQueryId(ticket);
+    if (ticket) fetchQuery(ticket, controller.signal);
+    else {
+      setQuery(null);
+      setHasSearched(false);
       setIsLoading(false);
     }
-  };
+    return () => controller.abort();
+  }, [ticket, fetchQuery]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,31 +77,32 @@ function StatusContent() {
       showToast('Please enter a Query Ticket ID.', 'error');
       return;
     }
-    // Update URL to match search and trigger useEffect
-    router.push(`/query-status?id=${queryId.trim()}`);
+    const id = queryId.trim();
+    if (id === ticket) fetchQuery(id);
+    else router.push('/query-status?id=' + encodeURIComponent(id));
   };
 
   return (
     <div className="flex-1 flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-28">
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 border border-emerald-100 rounded-full text-emerald-700 text-xs font-bold mb-3">
+          <div className="eyebrow mb-4">
             <Clock className="w-3.5 h-3.5" />
             Ticket Tracker
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">
-            Track Support Query
+          <h1 className="text-3xl sm:text-4xl font-bold text-slate-900">
+            Track a query
           </h1>
           <p className="mt-2 text-sm text-slate-500 max-w-md mx-auto">
-            Input your 24-character Query Ticket ID to monitor real-time review updates.
+            Enter the ticket ID from your dashboard to check for replies.
           </p>
         </div>
 
         {/* Search form */}
-        <form onSubmit={handleSearch} className="flex gap-2 max-w-xl mx-auto mb-10">
+        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-2 max-w-xl mx-auto mb-10">
           <div className="relative flex-1">
             <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
               <Search className="w-5 h-5" />
@@ -104,14 +111,14 @@ function StatusContent() {
               type="text"
               value={queryId}
               onChange={(e) => setQueryId(e.target.value)}
-              placeholder="Enter Ticket ID (e.g. 64c39dae4c25f...)"
+              aria-label="Ticket ID" placeholder="Enter ticket ID"
               className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition-all shadow-sm font-mono"
             />
           </div>
           <button
             type="submit"
             disabled={isLoading}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold text-sm rounded-xl transition-all shadow-md shadow-blue-500/10 active:scale-98 cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold text-sm rounded-xl transition-all shadow-md shadow-blue-500/10 active:scale-98 cursor-pointer flex justify-center items-center gap-1.5 shrink-0"
           >
             {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Search'}
           </button>
@@ -135,7 +142,7 @@ function StatusContent() {
               {/* Dynamic Status Timeline */}
               <div className="glass-card p-6 sm:p-8 rounded-2xl border border-white/40 shadow-xl bg-white/70 backdrop-blur-md">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500 mb-6">
-                  Review Timeline Status
+                  Query progress
                 </h2>
 
                 <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 sm:gap-4 pb-4">
@@ -152,7 +159,7 @@ function StatusContent() {
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-bold text-slate-800">1. Inquiry Submitted</h4>
+                      <h4 className="text-xs font-bold text-slate-800">Submitted</h4>
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         {new Date(query.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                       </p>
@@ -170,10 +177,10 @@ function StatusContent() {
                     </div>
                     <div>
                       <h4 className={`text-xs font-bold ${query.status === 'In Progress' || query.status === 'Solved' ? 'text-slate-800' : 'text-slate-400'}`}>
-                        2. Under Review
+                        Under review
                       </h4>
                       <p className="text-[10px] text-slate-400 mt-0.5">
-                        {query.status === 'In Progress' || query.status === 'Solved' ? 'In progress' : 'Waiting...'}
+                        {query.status === 'Solved' ? 'Reviewed' : query.status === 'In Progress' ? 'In progress' : 'Waiting…'}
                       </p>
                     </div>
                   </div>
@@ -189,7 +196,7 @@ function StatusContent() {
                     </div>
                     <div>
                       <h4 className={`text-xs font-bold ${query.status === 'Solved' ? 'text-slate-800' : 'text-slate-400'}`}>
-                        3. Solved & Replied
+                        Solved
                       </h4>
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         {query.status === 'Solved' ? 'Resolution added' : 'Waiting...'}
@@ -206,7 +213,7 @@ function StatusContent() {
                     <span className="inline-block px-2 py-0.5 text-[9px] font-bold uppercase rounded bg-slate-100 text-slate-500 mr-2">
                       {query.priority} Priority
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400">{query._id}</span>
+                    <span className="text-xs break-all font-mono text-slate-500">{query._id}</span>
                   </div>
                   <span className={`px-2.5 py-1 text-xs font-bold rounded-lg ${
                     query.status === 'Pending'
@@ -259,9 +266,9 @@ function StatusContent() {
                   <div className="p-5 bg-slate-50 border border-slate-150 rounded-2xl flex items-start gap-3">
                     <Clock className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="text-xs font-bold text-slate-800">Awaiting Coordinator Assignment</h4>
+                      <h4 className="text-xs font-bold text-slate-800">Waiting for a reply</h4>
                       <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                        Coordinators are reviewing your details. When a reply is drafted, your status will update to <span className="font-bold text-emerald-600">Solved</span> and you will receive a notification.
+                        Check back here for your coordinator’s reply.
                       </p>
                     </div>
                   </div>
@@ -287,7 +294,7 @@ function StatusContent() {
                 Awaiting Search
               </h3>
               <p className="mt-1 text-xs text-slate-400 max-w-xs mx-auto leading-relaxed">
-                Provide a Support Ticket ID from your dashboard or click the track link in your confirmation page.
+                You can also open a query directly from your dashboard.
               </p>
             </div>
           )}

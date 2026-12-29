@@ -1,29 +1,26 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
-import "./globals.css";
-import Providers from "../components/Providers";
-import YakshaChat from "../components/YakshaChat";
+import type { Metadata } from 'next';
+import localFont from 'next/font/local';
+import './globals.css';
+import Providers from '../components/Providers';
+import YakshaChat from '../components/YakshaChat';
 
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
+const inter = localFont({
+  src: '../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2',
+  variable: '--font-inter',
+  weight: '100 900',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: "Yaksha FAQ & Support Portal | Vicharanashala, IIT Ropar",
-  description:
-    "Official FAQ, inquiry raising, and AI-powered chatbot assistant for the Vicharanashala Internship at IIT Ropar. Get instant solutions, suggest FAQs, and track your queries.",
+  title: 'Yaksha | Internship Support · IIT Ropar',
+  description: 'Search Vicharanashala internship FAQs, ask Yaksha Mini, or submit and track a support query.',
+  icons: { icon: '/yaksha.svg' },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
-      <body className="min-h-full flex flex-col font-sans bg-slate-50 text-slate-900" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} h-full antialiased`}>
+      <body className="min-h-full flex flex-col font-sans">
         <Providers>
           <div className="flex-1 flex flex-col">
             {children}

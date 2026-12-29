@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MessageSquare, X, Send, Sparkles, AlertCircle, HelpCircle, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
+import { X, Send, Sparkles, AlertCircle, HelpCircle, BookOpen, ChevronDown, ChevronUp } from 'lucide-react';
 import Link from 'next/link';
 
 interface SourceItem {
@@ -71,6 +71,7 @@ export default function YakshaChat() {
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
+        signal: AbortSignal.timeout(30000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: userMessageText,
@@ -79,7 +80,7 @@ export default function YakshaChat() {
 
       const data = await response.json();
 
-      if (response.ok) {
+      if (response.ok || response.status === 429) {
         setMessages((prev) => [
           ...prev,
           {
@@ -95,7 +96,7 @@ export default function YakshaChat() {
       } else {
         throw new Error(data.message || 'Failed to get response');
       }
-    } catch (_error) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
@@ -111,7 +112,7 @@ export default function YakshaChat() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 font-sans pointer-events-auto">
+    <div className="chat-wrap" onKeyDown={e => { if (e.key === 'Escape') setIsOpen(false); }}>
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -119,7 +120,7 @@ export default function YakshaChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 50, scale: 0.9 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="mb-4 w-[380px] h-[520px] rounded-2xl glass-card border border-white/30 flex flex-col shadow-2xl overflow-hidden"
+            className="mb-4 chat-window glass-card flex flex-col overflow-hidden"
           >
             {/* Chat Header */}
             <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-4 py-3 flex items-center justify-between text-white shrink-0">
@@ -131,12 +132,12 @@ export default function YakshaChat() {
                   <h3 className="font-semibold text-sm tracking-wide">Yaksha Mini</h3>
                   <p className="text-[10px] text-blue-100 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></span>
-                    Grounded RAG Assistant
+                    Internship assistant
                   </p>
                 </div>
               </div>
               <button
-                onClick={() => setIsOpen(false)}
+                aria-label="Close chat" onClick={() => setIsOpen(false)}
                 className="p-1 hover:bg-white/10 rounded-lg transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
@@ -144,7 +145,7 @@ export default function YakshaChat() {
             </div>
 
             {/* Chat Body */}
-            <div className="flex-1 p-4 overflow-y-auto bg-slate-50/50 flex flex-col gap-3 min-h-0">
+            <div role="log" className="flex-1 p-4 overflow-y-auto bg-slate-50/50 flex flex-col gap-3 min-h-0">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -256,14 +257,14 @@ export default function YakshaChat() {
               className="p-3 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0"
             >
               <input
-                type="text"
+                aria-label="Message Yaksha Mini" type="text" maxLength={1000}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask me anything..."
+                placeholder="Ask about your internship..."
                 className="flex-1 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-100 focus:border-blue-300 focus:ring-1 focus:ring-blue-100 px-3 py-2 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none transition-all"
               />
               <button
-                type="submit"
+                type="submit" aria-label="Send message"
                 disabled={!inputValue.trim() || isLoading}
                 className="p-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-md shadow-blue-500/10 cursor-pointer"
               >
@@ -274,37 +275,15 @@ export default function YakshaChat() {
         )}
       </AnimatePresence>
 
-      {/* Floating Toggle Button */}
-      <motion.button
+      <button
+        className="chat-button"
+        aria-expanded={isOpen}
+        aria-label={isOpen ? 'Minimize chat' : 'Ask Yaksha Mini'}
         onClick={() => setIsOpen(!isOpen)}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="w-14 h-14 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white shadow-xl hover:shadow-blue-500/20 cursor-pointer animate-chat-pulse border border-white/20"
       >
-        <AnimatePresence mode="wait">
-          {isOpen ? (
-            <motion.div
-              key="close"
-              initial={{ rotate: -90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              <X className="w-6 h-6" />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="chat"
-              initial={{ rotate: 90, opacity: 0 }}
-              animate={{ rotate: 0, opacity: 1 }}
-              exit={{ rotate: -90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              <MessageSquare className="w-6 h-6" />
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.button>
+        {isOpen ? <ChevronDown size={21} /> : <Sparkles size={20} />}
+        <span>{isOpen ? 'Minimize' : 'Ask Yaksha'}</span>
+      </button>
     </div>
   );
 }

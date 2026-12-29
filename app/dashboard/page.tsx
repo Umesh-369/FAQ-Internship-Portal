@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
@@ -37,7 +37,9 @@ export default function StudentDashboardPage() {
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchDashboardData = async () => {
+  const [failed, setFailed] = useState(false);
+  const fetchDashboardData = useCallback(async () => {
+    setFailed(false);
     setIsLoading(true);
     try {
       // Fetch queries and suggestions in parallel
@@ -46,25 +48,27 @@ export default function StudentDashboardPage() {
         fetch('/api/faq-suggestions'),
       ]);
 
+      if (!qRes.ok || !sRes.ok) throw new Error('Dashboard request failed');
       const [qData, sData] = await Promise.all([
-        qRes.ok ? qRes.json() : [],
-        sRes.ok ? sRes.json() : [],
+        qRes.json(),
+        sRes.json(),
       ]);
 
       setQueries(qData);
       setSuggestions(sData);
-    } catch (err) {
+    } catch {
+      setFailed(true);
       showToast('Failed to load dashboard summaries.', 'error');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
     if (session) {
       fetchDashboardData();
     }
-  }, [session]);
+  }, [session, fetchDashboardData]);
 
   if (status === 'loading') {
     return (
@@ -72,6 +76,21 @@ export default function StudentDashboardPage() {
         <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
         <span className="text-xs font-semibold text-slate-400">Loading Student Dashboard...</span>
       </div>
+    );
+  }
+
+  if (!session || failed) {
+    return (
+      <>
+        <Navbar />
+        <main className="glass-card mx-auto my-16 p-8 text-center" role="alert">
+          {session ? (
+            <button onClick={fetchDashboardData}>We couldn’t load your dashboard. Try again</button>
+          ) : (
+            <Link href="/login?callbackUrl=/dashboard">Sign in to view your dashboard</Link>
+          )}
+        </main>
+      </>
     );
   }
 
@@ -85,7 +104,7 @@ export default function StudentDashboardPage() {
     <div className="flex-1 flex flex-col font-sans">
       <Navbar />
 
-      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+      <main className="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24 space-y-10">
         {/* Welcome Banner */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-gradient-to-r from-blue-600 to-indigo-600 p-8 rounded-3xl text-white shadow-xl relative overflow-hidden">
           <div className="absolute top-0 right-0 w-[200px] h-[200px] bg-white/10 rounded-full blur-[60px]" />
@@ -94,11 +113,11 @@ export default function StudentDashboardPage() {
               Hello, {session?.user?.name || 'Intern'}!
             </h1>
             <p className="mt-2 text-sm text-blue-100 max-w-lg leading-relaxed">
-              Welcome to your Vicharanashala Support Dashboard. Here you can submit support inquiries, review coordinator feedback, and contribute to our program knowledge base.
+              Track support requests and see feedback on your FAQ suggestions.
             </p>
           </div>
 
-          <div className="shrink-0 flex gap-3 relative z-10">
+          <div className="shrink-0 flex flex-wrap gap-3 relative z-10">
             <Link
               href="/raise-query"
               className="inline-flex items-center gap-1.5 px-5 py-3 bg-white hover:bg-slate-50 text-blue-600 font-bold text-xs rounded-xl shadow-lg transition-colors cursor-pointer"
@@ -133,7 +152,7 @@ export default function StudentDashboardPage() {
                   {isLoading ? '...' : card.value}
                 </span>
               </div>
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${card.color}`}>
+              <div className={`w-10 h-10 rounded-xl hidden md:flex items-center justify-center shrink-0 border ${card.color}`}>
                 <card.icon className="w-5 h-5" />
               </div>
             </div>
@@ -141,7 +160,7 @@ export default function StudentDashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Active Support Tickets */}
+          {/* Support queries */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -149,6 +168,7 @@ export default function StudentDashboardPage() {
                 Active Support Tickets
               </h2>
               <button
+                aria-label="Refresh dashboard"
                 onClick={fetchDashboardData}
                 disabled={isLoading}
                 className="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-all cursor-pointer disabled:opacity-50"
@@ -167,9 +187,9 @@ export default function StudentDashboardPage() {
                 {queries.map((q) => (
                   <div
                     key={q._id}
-                    className="p-5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="glass-card p-5 hover:shadow-md transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="inline-block px-2 py-0.5 text-[9px] font-bold uppercase rounded bg-slate-100 text-slate-500">
                           {q.category}

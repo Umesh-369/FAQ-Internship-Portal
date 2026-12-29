@@ -24,7 +24,7 @@ export async function GET() {
     }
 
     const response = NextResponse.json(queries, { status: 200 });
-    response.headers.set('Cache-Control', 'private, max-age=10, stale-while-revalidate=30');
+    response.headers.set('Cache-Control', 'private, no-store');
 
     return response;
   } catch (error: any) {

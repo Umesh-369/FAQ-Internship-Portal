@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '../../../components/AdminLayout';
 import { useToast } from '../../../components/Providers';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -57,7 +57,7 @@ export default function AdminFaqPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [deletingFaq, setDeletingFaq] = useState<Faq | null>(null);
 
-  const fetchFaqs = async () => {
+  const fetchFaqs = useCallback(async (signal?: AbortSignal) => {
     setIsLoading(true);
     try {
       let url = `/api/faqs?`;
@@ -67,24 +67,24 @@ export default function AdminFaqPage() {
       if (searchQuery.trim()) {
         url += `search=${encodeURIComponent(searchQuery.trim())}&`;
       }
-      const res = await fetch(url);
-      if (res.ok) {
-        const data = await res.json();
-        setFaqs(data);
-      }
-    } catch (err) {
-      showToast('Failed to load FAQs repository.', 'error');
+      const res = await fetch(url, { cache: 'no-store', signal });
+      if (!res.ok) throw new Error('Request failed');
+      setFaqs(await res.json());
+    } catch {
+      if (!signal?.aborted) showToast('Failed to load FAQs.', 'error');
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
-  };
+  }, [selectedCategory, searchQuery, showToast]);
 
   useEffect(() => {
-    const delayDebounce = setTimeout(() => {
-      fetchFaqs();
-    }, 300);
-    return () => clearTimeout(delayDebounce);
-  }, [selectedCategory, searchQuery]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => fetchFaqs(controller.signal), 250);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [fetchFaqs]);
 
   const openCreateModal = () => {
     setModalMode('create');
@@ -147,7 +147,7 @@ export default function AdminFaqPage() {
         const data = await res.json();
         showToast(data.message || 'Operation failed.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An unexpected error occurred.', 'error');
     } finally {
       setIsSubmitting(false);
@@ -171,7 +171,7 @@ export default function AdminFaqPage() {
         const data = await res.json();
         showToast(data.message || 'Deletion failed.', 'error');
       }
-    } catch (err) {
+    } catch {
       showToast('An error occurred during deletion.', 'error');
     } finally {
       setIsSubmitting(false);
@@ -198,7 +198,7 @@ export default function AdminFaqPage() {
         </div>
 
         {/* Search & Filters bar */}
-        <div className="bg-white border border-slate-150 p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row gap-3">
+        <div className="glass-card p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
               <Search className="w-4 h-4" />
@@ -225,7 +225,7 @@ export default function AdminFaqPage() {
         </div>
 
         {/* Content list */}
-        <div className="bg-white border border-slate-150 rounded-2xl shadow-sm overflow-hidden min-h-[300px]">
+        <div className="glass-card admin-table rounded-2xl shadow-sm overflow-hidden min-h-[300px]">
           {isLoading ? (
             <div className="h-64 flex flex-col items-center justify-center gap-3">
               <Loader2 className="w-8 h-8 animate-spin text-purple-600" />

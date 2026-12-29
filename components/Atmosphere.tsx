@@ -9,7 +9,7 @@ export default function Atmosphere() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sparks = Array.from({length: 105}, () => ({
+    const sparks = Array.from({length: 70}, () => ({
       x: Math.random() * 1.6 - .8, y: Math.random() * 1.6,
       z: .45 + Math.random() * 1.6, speed: .01 + Math.random() * .035,
     }));
@@ -31,7 +31,7 @@ export default function Atmosphere() {
         const x = width * (.67 + (s.x + camera + Math.sin(time * .5 + s.y * 35) * .016) / s.z);
         const y = height * (.5 + (.8 - (s.y + time * s.speed) % 1.6 - window.scrollY / height * .24) / s.z);
         const radius = 1.65 / s.z;
-        ctx!.fillStyle = 'rgba(255,181,73,' + (.38 + .25 * Math.sin(time + s.x * 35)) + ')';
+        ctx!.fillStyle = 'rgba(183,125,37,' + (.27 + .19 * Math.sin(time + s.x * 35)) + ')';
         ctx!.beginPath();
         ctx!.ellipse(x, y, radius * .55, radius, .6, 0, 2 * Math.PI);
         ctx!.fill();

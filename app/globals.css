@@ -34,7 +34,7 @@
 
 body {
   color: var(--ink);
-  background: #f5f6ff;
+  background: #fefcf8;
   isolation: isolate;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   -webkit-font-smoothing: antialiased;
@@ -45,7 +45,7 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(125deg, #dae5f4, #f4f7fb 50%, #e3ebf5);
+  background: linear-gradient(125deg, #ecf2f8, #fefcf8 50%, #f7f1e5);
 }
 button, select, summary { cursor: pointer; }
 button:disabled { cursor: not-allowed; }

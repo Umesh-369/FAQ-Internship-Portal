@@ -1,0 +1,45 @@
+name: FAQ API uptime
+
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/faq-uptime.yml]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify the live FAQ API
+        shell: python
+        run: |
+          import json
+          import time
+          import urllib.request
+
+          url = "https://faq-internship-portal.vercel.app/api/faqs"
+          for attempt in range(2):
+              try:
+                  with urllib.request.urlopen(url, timeout=20) as response:
+                      if response.status != 200 or response.url != url:
+                          raise ValueError("Unexpected HTTP status or redirect")
+                      data = json.load(response)
+                  if not isinstance(data, list) or not data or not all(
+                      isinstance(item, dict) and all(
+                          isinstance(item.get(key), str) and item[key].strip()
+                          for key in ("question", "answer")
+                      ) for item in data
+                  ):
+                      raise ValueError("Missing or invalid FAQ data")
+                  print(f"HTTP 200, {len(data)} FAQs at {url}")
+                  break
+              except (OSError, ValueError) as error:
+                  if attempt:
+                      raise SystemExit(f"FAQ API failed twice at {url}: {error}")
+                  print(f"First check failed ({error}), retrying in 15 seconds")
+                  time.sleep(15)
